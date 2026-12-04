@@ -500,3 +500,17 @@ model RtcSignal {
 
   @@index([sessionId, consumedAt])
 }
+
+// سجل الأخطاء: يُراجع تلقائياً في الجدول الذكي.
+model Mistake {
+  id        String   @id @default(cuid())
+  userId    String
+  sura      Int
+  ayah      Int
+  kind      String   @default("HIFZ")
+  note      String?
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, resolved])
+}
