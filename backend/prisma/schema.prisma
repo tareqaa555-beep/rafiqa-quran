@@ -113,11 +113,13 @@ model OtpCode {
 
 model RecitationRequest {
   id          String        @id @default(cuid())
+  suraName    String?
   ownerId     String
   owner       User          @relation("RequestOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   type        RequestType
   mediaMode   MediaMode
   sura        Int
+  suraTo      Int?
   ayahFrom    Int
   ayahTo      Int
   scheduledAt DateTime?
