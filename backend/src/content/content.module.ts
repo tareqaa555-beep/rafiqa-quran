@@ -129,7 +129,7 @@ export class ContentService {
     const triggers = ['WELCOME'];
     const [requests, done] = await Promise.all([
       this.prisma.recitationRequest.count({ where: { ownerId: userId } }),
-      this.prisma.recitationRequest.count({ where: { ownerId: userId, status: 'COMPLETED' } }),
+      this.prisma.recitationRequest.count({ where: { ownerId: userId, status: 'DONE' } }),
     ]);
     if (requests > 0) triggers.push('FIRST_SESSION');
     if (done >= 3) triggers.push('SURA_DONE');
