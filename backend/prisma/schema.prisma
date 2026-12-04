@@ -487,3 +487,16 @@ model PlanDay {
 
   @@index([planId])
 }
+
+// إشارات المكالمة المباشرة بين اثنتين، تُحذف بعد التسليم.
+model RtcSignal {
+  id         String    @id @default(cuid())
+  sessionId  String
+  fromUserId String
+  kind       String
+  payload    String
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([sessionId, consumedAt])
+}
