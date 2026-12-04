@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رفيقة القرآن — نظام التصميم</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green-900:#0C3B2E; --green-700:#12513E; --green-600:#16624C; --green-500:#1E7A5F;
+  --green-100:#DCEBE3; --green-50:#EFF6F1;
+  --gold-600:#B08A28; --gold-400:#D9B44A; --gold-100:#F6EBCB;
+  --ink:#15211C; --ink-2:#4A5A52; --line:#E1E7E2; --paper:#FFFFFF; --canvas:#F4F1EA;
+  --dark-bg:#0F1714; --dark-surface:#17211D; --dark-line:#25322C; --dark-ink:#EDF3EF; --dark-ink-2:#A6B5AD;
+  --r-xs:10px; --r-sm:14px; --r-md:20px; --r-lg:28px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(16,40,30,.06),0 6px 18px rgba(16,40,30,.05);
+  --sh-2:0 2px 4px rgba(16,40,30,.08),0 14px 34px rgba(16,40,30,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:56px 28px 96px}
+.head{display:flex;align-items:flex-start;gap:18px;margin-bottom:34px}
+.mark{width:56px;height:56px;border-radius:var(--r-md);background:linear-gradient(150deg,var(--green-600),var(--green-900));display:grid;place-items:center;color:var(--gold-400);font-family:Amiri,serif;font-size:28px;box-shadow:var(--sh-2)}
+h1{font-size:30px;margin:0 0 6px;font-weight:700;letter-spacing:-.2px}
+.sub{color:var(--ink-2);font-size:14px;margin:0}
+.section-label{font-size:13px;color:var(--ink-2);margin:44px 0 14px;font-weight:500}
+.tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.sw{border-radius:var(--r-sm);background:var(--paper);box-shadow:var(--sh-1);overflow:hidden}
+.sw i{display:block;height:62px}
+.sw b{display:block;padding:9px 11px 3px;font-size:12px;font-weight:500}
+.sw span{display:block;padding:0 11px 10px;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.type{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--sh-1);padding:22px 24px;display:grid;gap:16px}
+.row{display:flex;align-items:baseline;gap:14px;border-bottom:1px dashed var(--line);padding-bottom:13px}
+.row:last-child{border:0;padding-bottom:0}
+.row small{color:var(--ink-2);font-size:11px;min-width:88px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:34px 28px;margin-top:8px}
+.pair{display:grid;gap:14px}
+.cap{font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cap b{font-size:14px;color:var(--ink);font-weight:500}
+.phone{width:390px;height:780px;border-radius:38px;overflow:hidden;position:relative;box-shadow:var(--sh-2);background:var(--paper);display:flex;flex-direction:column}
+.phone.dark{background:var(--dark-bg);color:var(--dark-ink)}
+.pad{padding:0 20px}
+.status{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;color:var(--ink-2);flex:none}
+.dark .status{color:var(--dark-ink-2)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 14px;flex:none}
+.bar h2{font-size:19px;margin:0;font-weight:700}
+.icon{width:38px;height:38px;border-radius:var(--r-pill);background:var(--green-50);display:grid;place-items:center;color:var(--green-700);flex:none}
+.dark .icon{background:var(--dark-surface);color:var(--gold-400)}
+.icon svg{width:19px;height:19px;stroke-width:1.7}
+.body{flex:1;overflow:hidden;padding:0 20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;box-shadow:var(--sh-1)}
+.dark .card{background:var(--dark-surface);border-color:var(--dark-line);box-shadow:none}
+.ayah{font-family:Amiri,serif;font-size:19px;line-height:2.05;color:var(--green-900);text-align:center;padding:22px 14px;background:var(--green-50);border-radius:var(--r-md);border:1px solid var(--green-100)}
+.dark .ayah{background:var(--dark-surface);border-color:var(--dark-line);color:var(--gold-100)}
+.muted{color:var(--ink-2);font-size:12.5px}.dark .muted{color:var(--dark-ink-2)}
+.btn{height:52px;border-radius:var(--r-sm);background:var(--green-700);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500;border:0;width:100%}
+.dark .btn{background:var(--green-500);color:#07130E}
+.btn.ghost{background:transparent;color:var(--green-700);border:1.5px solid var(--green-100)}
+.dark .btn.ghost{color:var(--gold-400);border-color:var(--dark-line)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:var(--r-pill);background:var(--green-50);color:var(--green-700);font-size:11.5px;white-space:nowrap}
+.dark .chip{background:var(--dark-surface);color:var(--gold-100)}
+.chip.gold{background:var(--gold-100);color:var(--gold-600)}
+.dark .chip.gold{background:#2A2313;color:var(--gold-400)}
+.tabs{display:flex;gap:8px;margin:2px 0 14px}
+.tab{flex:1;height:38px;border-radius:var(--r-pill);display:grid;place-items:center;font-size:12.5px;color:var(--ink-2);background:var(--green-50)}
+.tab.on{background:var(--green-700);color:#fff}
+.dark .tab{background:var(--dark-surface);color:var(--dark-ink-2)}
+.dark .tab.on{background:var(--green-500);color:#07130E}
+.tile{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:var(--r-pill);background:var(--green-100);color:var(--green-900);display:grid;place-items:center;font-size:15px;font-weight:500;flex:none}
+.dark .av{background:#22302A;color:var(--gold-100)}
+.nav{flex:none;height:66px;display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--line);background:var(--paper)}
+.dark .nav{border-color:var(--dark-line);background:var(--dark-surface)}
+.nav a{display:grid;justify-items:center;gap:3px;font-size:10px;color:var(--ink-2);text-decoration:none}
+.nav a.on{color:var(--green-700)}.dark .nav a.on{color:var(--gold-400)}
+.nav svg{width:21px;height:21px;stroke-width:1.7}
+.state{border:1.5px dashed var(--line);border-radius:var(--r-md);padding:26px 16px;display:grid;place-items:center;gap:8px;text-align:center}
+.seat{width:34px;height:34px;border-radius:var(--r-pill);background:var(--green-100);display:grid;place-items:center;font-size:11px;color:var(--green-900)}
+.onair{display:grid;place-items:center;gap:10px;padding:26px 0}
+.pulse{width:96px;height:96px;border-radius:var(--r-pill);background:radial-gradient(circle at 35% 30%,var(--green-500),var(--green-900));display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 0 0 10px rgba(30,122,95,.12),0 0 0 22px rgba(30,122,95,.06)}
+.mic{width:56px;height:56px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--green-50);color:var(--green-700)}
+.dark .mic{background:var(--dark-surface);color:var(--gold-400)}
+.mic.off{background:#F6E3E3;color:#A33}
+.note{font-size:13px;line-height:1.9}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.dark .kv{border-color:var(--dark-line)}
+.badge{width:52px;height:52px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--gold-100);color:var(--gold-600);font-size:18px}
+.dark .badge{background:#2A2313;color:var(--gold-400)}
+.badge.locked{background:var(--green-50);color:var(--ink-2);opacity:.6}
+.dark .badge.locked{background:#1B2721;color:var(--dark-ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="mark">ق</div>
+    <div>
+      <h1>رفيقة القرآن</h1>
+      <p class="sub">نظام تصميم ونماذج شاشات · Material 3 · عربي RTL · نهاري وليلي</p>
+    </div>
+  </div>
+
+  <div class="section-label">الهوية اللونية</div>
+  <div class="tokens">
+    <div class="sw"><i style="background:#0C3B2E"></i><b>أخضر داكن</b><span>#0C3B2E</span></div>
+    <div class="sw"><i style="background:#12513E"></i><b>أخضر أساسي</b><span>#12513E</span></div>
+    <div class="sw"><i style="background:#1E7A5F"></i><b>أخضر ليلي</b><span>#1E7A5F</span></div>
+    <div class="sw"><i style="background:#DCEBE3"></i><b>أخضر فاتح</b><span>#DCEBE3</span></div>
+    <div class="sw"><i style="background:#D9B44A"></i><b>ذهبي</b><span>#D9B44A</span></div>
+    <div class="sw"><i style="background:#F6EBCB"></i><b>ذهبي فاتح</b><span>#F6EBCB</span></div>
+    <div class="sw"><i style="background:#F4F1EA"></i><b>ورقي</b><span>#F4F1EA</span></div>
+    <div class="sw"><i style="background:#0F1714"></i><b>خلفية ليلية</b><span>#0F1714</span></div>
+    <div class="sw"><i style="background:#17211D"></i><b>سطح ليلي</b><span>#17211D</span></div>
+    <div class="sw"><i style="background:#15211C"></i><b>حبر</b><span>#15211C</span></div>
+  </div>
+
+  <div class="section-label">الخطوط والأحجام</div>
+  <div class="type">
+    <div class="row"><small>Amiri · 26</small><div style="font-family:Amiri,serif;font-size:26px">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div></div>
+    <div class="row"><small>Kufi · 22 / 700</small><div style="font-size:22px;font-weight:700">حلقات اليوم</div></div>
+    <div class="row"><small>Kufi · 15 / 500</small><div style="font-size:15px">تسميع سورة الكهف · مراجعة</div></div>
+    <div class="row"><small>Kufi · 12.5</small><div style="font-size:12.5px;color:var(--ink-2)">المعلمة هند · 7 مشتركات · يبدأ 8:30 م</div></div>
+  </div>
+
+  <div class="section-label">الشاشات — نهاري وليلي</div>
+  <div class="grid">
+
+    <!-- 1 onboarding -->
+    <div class="pair">
+      <div class="cap"><b>البداية والتعريف</b><span>01</span></div>
+      <div class="phone">
+        <div class="status"><span>٩:٤١</span><span>◍ ▮▮▮</span></div>
+        <div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:18px">
+          <div style="display:grid;place-items:center">
+            <div class="mark" style="width:88px;height:88px;font-size:44px;border-radius:30px">ق</div>
+          </div>
+          <div style="text-align:center">
+            <h2 style="font-size:25px;margin:0 0 8px">رفيقة القرآن</h2>
+            <p class="muted" style="margin:0;line-height:1.9">مجتمع نسائي لحفظ كتاب الله ومراجعته<br>وتسميعه، بيدٍ آمنة وقلبٍ مطمئن.</p>
+          </div>
+          <div class="ayah">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div>
+          <div style="display:grid;gap:10px;margin-top:6px">
+            <button class="btn">إنشاء حساب</button>
+            <button class="btn ghost">لدي حساب</button>
+          </div>
+          <p class="muted" style="text-align:center;margin:0;font-size:11.5px">دخول المشتركات بعد التحقق من العضوية</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 phone + otp -->
+    <div class="pair">
+      <div class="cap"><b>التسجيل · الجوال والرمز</b><span>02</span></div>
+      <div class="phone">
+        <div class="status"><span>٩:٤٢</span><span>◍ ▮▮▮</span></div>
+        <div class="bar"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6"/></svg></div><h2>إنشاء حساب</h2><span style="width:38px"></span></div>
+        <div class="body" style="display:grid;align-content:start;gap:16px">
+          <p class="muted" style="margin:0;line-height:1.9">أدخلي رقم جوالك، ونرسل لك رمزاً للتحقق.</p>
+          <div class="card" style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:14px;color:var(--ink-2)">+967</span>
+            <div style="flex:1;height:26px;display:flex;align-items:center;font-size:16px;letter-spacing:1px">773 210 030</div>
+          </div>
+          <div class="pill-row"><span class="chip">الاسم: مريم</span><span class="chip">المدينة: صنعاء</span></div>
+          <button class="btn">أرسلي الرمز</button>
+          <div class="state">
+            <div style="display:flex;gap:10px;direction:ltr">
+              <span class="av" style="width:40px;height:48px;border-radius:12px">٤</span>
+              <span class="av" style="width:40px;height:48px;border-radius:12px">٨</span>
+              <span class="av" style="width:40px;height:48px;border-radius:12px">٢</span>
+              <span class="av" style="width:40px;height:48px;border-radius:12px;background:var(--green-50);color:var(--ink-2)">•</span>
+            </div>
+            <p class="muted" style="margin:0">لم يصلك الرمز؟ إعادة الإرسال بعد ٠:٤٥</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 home light -->
+    <div class="pair">
+      <div class="cap"><b>الرئيسية</b><span>03</span></div>
+      <div class="phone">
+        <div class="status"><span>٩:٤٥</span><span>◍ ▮▮▮</span></div>
+        <div class="bar">
+          <div><div class="muted" style="font-size:11.5px">السلام عليكن</div><h2>مريم</h2></div>
+          <div style="display:flex;gap:8px"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 8a6 6 0 1112 0c0 7 2 8 2 8H4s2-1 2-8"/><path d="M10 21h4"/></svg></div><div class="av">م</div></div>
+        </div>
+        <div class="body" style="display:grid;align-content:start;gap:14px">
+          <div class="card" style="background:linear-gradient(160deg,var(--green-700),var(--green-900));border:0;color:#fff">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:11.5px;opacity:.8">وردك اليوم</div>
+                <div style="font-family:Amiri,serif;font-size:22px;margin-top:4px">سورة الملك · ١٠ آيات</div>
+              </div>
+              <div style="width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--gold-400);display:grid;place-items:center;font-size:11px">٦٠٪</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px"><span class="chip" style="background:rgba(255,255,255,.14);color:#fff">أكملي التسميع</span><span class="chip" style="background:rgba(255,255,255,.14);color:#fff">٤ أيام متتالية</span></div>
+          </div>
+          <div class="tabs"><div class="tab on">تسميع</div><div class="tab">حلقات</div><div class="tab">رفيقات</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">طلبات قريبة من مستواك</b><span class="muted" style="font-size:11.5px">الكل</span></div>
+          <div class="card tile"><div class="av">ن</div><div style="flex:1"><div style="font-size:13.5px">نورة · حفظ سورة يس</div><div class="muted" style="font-size:11.5px">اليوم ٩:٠٠ م · صوت</div></div><span class="chip gold">حفظ</span></div>
+          <div class="card tile"><div class="av">س</div><div style="flex:1"><div style="font-size:13.5px">سارة · مراجعة البقرة ١-٢٠</div><div class="muted" style="font-size:11.5px">غداً ٧:٣٠ ص · فيديو</div></div><span class="chip">مراجعة</span></div>
+          <div class="card" style="display:flex;align-items:center;gap:10px;border-style:dashed;box-shadow:none">
+            <div class="icon" style="background:var(--gold-100);color:var(--gold-600)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div><div style="font-size:13.5px">أنشئي طلب تسميع</div><div class="muted" style="font-size:11.5px">اختاري السورة والوقت</div></div>
+          </div>
+        </div>
+        <div class="nav">
+          <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11l8-7 8 7v9H4z"/></svg>الرئيسية</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الطلبات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>حلقات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>حسابي</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 home dark -->
+    <div class="pair">
+      <div class="cap"><b>الرئيسية · ليلي</b><span>04</span></div>
+      <div class="phone dark">
+        <div class="status"><span>٩:٤٥</span><span>◍ ▮▮▮</span></div>
+        <div class="bar">
+          <div><div class="muted" style="font-size:11.5px">السلام عليكن</div><h2>مريم</h2></div>
+          <div style="display:flex;gap:8px"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 8a6 6 0 1112 0c0 7 2 8 2 8H4s2-1 2-8"/><path d="M10 21h4"/></svg></div><div class="av">م</div></div>
+        </div>
+        <div class="body" style="display:grid;align-content:start;gap:14px">
+          <div class="card" style="background:linear-gradient(160deg,#1B4B3B,#0B2C23);border-color:#22463A">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:11.5px;opacity:.75">وردك اليوم</div>
+                <div style="font-family:Amiri,serif;font-size:22px;margin-top:4px;color:var(--gold-100)">سورة الملك · ١٠ آيات</div>
+              </div>
+              <div style="width:46px;height:46px;border-radius:50%;border:3px solid rgba(217,180,74,.25);border-top-color:var(--gold-400);display:grid;place-items:center;font-size:11px;color:var(--gold-100)">٦٠٪</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px"><span class="chip" style="background:rgba(217,180,74,.16);color:var(--gold-100)">أكملي التسميع</span><span class="chip" style="background:rgba(255,255,255,.07);color:var(--dark-ink-2)">٤ أيام متتالية</span></div>
+          </div>
+          <div class="tabs"><div class="tab on">تسميع</div><div class="tab">حلقات</div><div class="tab">رفيقات</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">طلبات قريبة من مستواك</b><span class="muted" style="font-size:11.5px">الكل</span></div>
+          <div class="card tile"><div class="av">ن</div><div style="flex:1"><div style="font-size:13.5px">نورة · حفظ سورة يس</div><div class="muted" style="font-size:11.5px">اليوم ٩:٠٠ م · صوت</div></div><span class="chip gold">حفظ</span></div>
+          <div class="card tile"><div class="av">س</div><div style="flex:1"><div style="font-size:13.5px">سارة · مراجعة البقرة ١-٢٠</div><div class="muted" style="font-size:11.5px">غداً ٧:٣٠ ص · فيديو</div></div><span class="chip">مراجعة</span></div>
+          <div class="state" style="border-color:var(--dark-line);padding:20px">
+            <div style="font-size:13px">لا توجد طلبات جديدة الآن</div>
+            <div class="muted" style="font-size:11.5px">سنخبرك عند وصول طلب يناسب مستواك</div>
+            <span class="chip">تحديث</span>
+          </div>
+        </div>
+        <div class="nav">
+          <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11l8-7 8 7v9H4z"/></svg>الرئيسية</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الطلبات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>حلقات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>حسابي</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 requests -->
+    <div class="pair">
+      <div class="cap"><b>الطلبات المتاحة</b><span>05</span></div>
+      <div class="phone">
+        <div class="status"><span>٩:٤٨</span><span>◍ ▮▮▮</span></div>
+        <div class="bar"><h2>الطلبات المتاحة</h2><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div></div>
+        <div class="body" style="display:grid;align-content:start;gap:12px">
+          <div class="pill-row"><span class="chip">الكل</span><span class="chip gold">حفظ</span><span class="chip">مراجعة</span><span class="chip">فيديو</span><span class="chip">صوت</span></div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="tile"><div class="av">ن</div><div><div style="font-size:13.5px">نورة العمري</div><div class="muted" style="font-size:11.5px">حفظة · مستوى متقدم</div></div></div>
+              <span class="chip gold">حفظ</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px"><span class="chip">سورة يس</span><span class="chip">١-٢٥</span><span class="chip">فيديو</span></div>
+            <div class="kv" style="margin-top:8px"><span class="muted">الموعد</span><span>اليوم ٩:٠٠ م</span></div>
+            <button class="btn" style="height:44px;margin-top:12px">قبول الطلب</button>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div class="tile"><div class="av">س</div><div><div style="font-size:13.5px">سارة الحاج</div><div class="muted" style="font-size:11.5px">مراجعة · مستوى متوسط</div></div></div>
+              <span class="chip">مراجعة</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px"><span class="chip">البقرة</span><span class="chip">١-٢٠</span><span class="chip">صوت</span></div>
+            <div class="kv" style="margin-top:8px"><span class="muted">الموعد</span><span>غداً ٧:٣٠ ص</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 call room -->
+    <div class="pair">
+      <div class="cap"><b>غرفة التسميع</b><span>06</span></div>
+      <div class="phone dark">
+        <div class="status"><span>١٠:٠٢</span><span>◍ ▮▮▮</span></div>
+        <div class="bar">
+          <div><div class="muted" style="font-size:11.5px">جلسة تسميع</div><h2>سورة يس · ١-٢٥</h2></div>
+          <span class="chip gold">٠٩:٥٤</span>
+        </div>
+        <div class="body" style="display:grid;align-content:start;gap:16px">
+          <div class="card" style="background:var(--dark-surface)">
+            <div class="onair">
+              <div class="pulse">نورة</div>
+              <div style="font-size:13px">تتلو الآن</div>
+              <div style="display:flex;gap:4px;align-items:flex-end;height:22px">
+                <span style="width:3px;height:10px;background:var(--gold-400);border-radius:2px"></span>
+                <span style="width:3px;height:18px;background:var(--gold-400);border-radius:2px"></span>
+                <span style="width:3px;height:13px;background:var(--gold-400);border-radius:2px"></span>
+                <span style="width:3px;height:20px;background:var(--gold-400);border-radius:2px"></span>
+                <span style="width:3px;height:8px;background:var(--gold-400);border-radius:2px"></span>
+              </div>
+            </div>
+          </div>
+          <div class="ayah" style="font-size:17px;line-height:2">يسٓ ۝ وَالْقُرْآنِ الْحَكِيمِ ۝ إِنَّكَ لَمِنَ الْمُرْسَلِينَ</div>
+          <div style="display:flex;justify-content:center;gap:16px">
+            <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+            <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 12l5-3v6z"/></svg></div>
+            <div class="mic off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4l16 16"/><path d="M9 5a3 3 0 016 0v5M5 11a7 7 0 0010.5 6"/><path d="M12 18v3"/></svg></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:13px">ملاحظات الجلسة</b><span class="chip">إضافة</span></div>
+            <div class="note muted" style="margin-top:8px">تنبيه عند الآية ٧: مدّ في «الْحَكِيمِ»، وتصحيح وقف عند الآية ١٢.</div>
+          </div>
+          <button class="btn ghost" style="height:46px;color:#F0B5B5;border-color:#3A2626">إنهاء الجلسة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 halaqa room -->
+    <div class="pair">
+      <div class="cap"><b>الغرفة الافتراضية للحلقة</b><span>07</span></div>
+      <div class="phone">
+        <div class="status"><span>٨:٣٥</span><span>◍ ▮▮▮</span></div>
+        <div class="bar"><div><div class="muted" style="font-size:11.5px">حلقة المعلمة هند</div><h2>تثبيت جزء عمّ</h2></div><span class="chip">٧/١٠</span></div>
+        <div class="body" style="display:grid;align-content:start;gap:14px">
+          <div class="card" style="padding:14px">
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center">
+              <div class="av" style="width:44px;height:44px;box-shadow:0 0 0 2px var(--gold-400)">ه</div>
+              <div class="av">م</div><div class="av">س</div><div class="av">ن</div><div class="av">أ</div>
+              <div class="av">ر</div><div class="av">ف</div><div class="seat">+٣</div><div class="seat" style="background:transparent;border:1.5px dashed var(--line)">+</div>
+            </div>
+          </div>
+          <div class="card" style="display:flex;align-items:center;gap:10px;background:var(--green-50);border-color:var(--green-100)">
+            <div class="icon" style="background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px">دور التسميع: نورة</div><div class="muted" style="font-size:11.5px">سورة النبأ · ١-١٥</div></div>
+            <span class="chip gold">مفعّل</span>
+          </div>
+          <div class="ayah" style="font-size:16px">عَمَّ يَتَسَاءَلُونَ ۝ عَنِ النَّبَإِ الْعَظِيمِ</div>
+          <div class="kv"><span class="muted">الواجب</span><span>حفظ النبأ ١-١٥</span></div>
+          <div class="kv"><span class="muted">الحضور</span><span>٧ حاضر · ١ متأخر</span></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" style="height:46px">مشاركة القرآن</button>
+            <button class="btn ghost" style="height:46px">مشاركة الشاشة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 halaqat list -->
+    <div class="pair">
+      <div class="cap"><b>حلقات القرآن</b><span>08</span></div>
+      <div class="phone">
+        <div class="status"><span>١٠:١٠</span><span>◍ ▮▮▮</span></div>
+        <div class="bar"><h2>حلقات القرآن</h2><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="body" style="display:grid;align-content:start;gap:12px">
+          <div class="tabs"><div class="tab on">حلقاتي</div><div class="tab">استكشاف</div><div class="tab">أنا معلمة</div></div>
+          <div class="card">
+            <div class="tile"><div class="av" style="background:var(--gold-100);color:var(--gold-600)">ه</div><div style="flex:1"><div style="font-size:13.5px">تثبيت جزء عمّ</div><div class="muted" style="font-size:11.5px">المعلمة هند · الأحد والثلاثاء ٨:٣٠ م</div></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px"><span class="chip">٧/١٠ متعلمات</span><span class="chip gold">تبدأ بعد ٢٠ دقيقة</span></div>
+          </div>
+          <div class="card">
+            <div class="tile"><div class="av" style="background:var(--gold-100);color:var(--gold-600)">أ</div><div style="flex:1"><div style="font-size:13.5px">أحكام التجويد للمبتدئات</div><div class="muted" style="font-size:11.5px">المعلمة أسماء · السبت ٥:٠٠ م</div></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px"><span class="chip">١٠/١٠ مكتملة</span><span class="chip">قائمة انتظار</span></div>
+          </div>
+          <div class="state">
+            <div style="font-size:13px">لم تنضمي لحلقة بعد</div>
+            <div class="muted" style="font-size:11.5px">اختاري حلقة تناسب مستواك ومواعيدك</div>
+            <span class="chip">استكشاف الحلقات</span>
+          </div>
+        </div>
+        <div class="nav">
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11l8-7 8 7v9H4z"/></svg>الرئيسية</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الطلبات</a>
+          <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>حلقات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>حسابي</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 profile -->
+    <div class="pair">
+      <div class="cap"><b>الملف والإنجازات</b><span>09</span></div>
+      <div class="phone">
+        <div class="status"><span>١٠:٢٠</span><span>◍ ▮▮▮</span></div>
+        <div class="bar"><h2>ملفي</h2><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div></div>
+        <div class="body" style="display:grid;align-content:start;gap:14px">
+          <div class="card" style="display:flex;gap:12px;align-items:center">
+            <div class="av" style="width:58px;height:58px;font-size:19px">م</div>
+            <div style="flex:1"><div style="font-size:15px">مريم الصبري</div><div class="muted" style="font-size:11.5px">حافظة · ٤ أجزاء · صنعاء</div></div>
+            <span class="chip gold">متقدمة</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+            <div class="card" style="padding:12px 6px"><div style="font-size:17px;font-weight:700">٤٨</div><div class="muted" style="font-size:11px">جلسة</div></div>
+            <div class="card" style="padding:12px 6px"><div style="font-size:17px;font-weight:700">٣٢</div><div class="muted" style="font-size:11px">ساعة</div></div>
+            <div class="card" style="padding:12px 6px"><div style="font-size:17px;font-weight:700">٤</div><div class="muted" style="font-size:11px">أجزاء</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">الشارات</b><span class="muted" style="font-size:11.5px">٣ من ١٢</span></div>
+          <div style="display:flex;gap:10px">
+            <div class="badge">✦</div><div class="badge">❁</div><div class="badge">✧</div>
+            <div class="badge locked">✦</div><div class="badge locked">❁</div><div class="badge locked">✧</div>
+          </div>
+          <div class="kv"><span class="muted">التسميع المسجل</span><span>١٢ تسجيلاً</span></div>
+          <div class="kv"><span class="muted">الحلقات</span><span>حلقتان</span></div>
+          <div class="kv"><span class="muted">رفيقة القرآن</span><span>نورة</span></div>
+        </div>
+        <div class="nav">
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11l8-7 8 7v9H4z"/></svg>الرئيسية</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الطلبات</a>
+          <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>حلقات</a>
+          <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>حسابي</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
