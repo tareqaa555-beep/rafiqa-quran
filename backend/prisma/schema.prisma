@@ -522,3 +522,15 @@ model QuranSura {
   source    String
   createdAt DateTime @default(now())
 }
+
+// الآيات التي تعتبرها العضوة محفوظة، تُعلَّم من المصحف.
+model MemorizedAyah {
+  id        String   @id @default(cuid())
+  userId    String
+  sura      Int
+  ayah      Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, sura, ayah])
+  @@index([userId, sura])
+}
