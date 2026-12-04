@@ -284,6 +284,11 @@ section{animation:fade .22s ease}
       <div id="ach" class="muted" style="margin-top:8px">لا إنجازات بعد — أول تسميع يفتح شارة البداية.</div>
     </div>
     <div class="card">
+      <b style="font-size:14px">رحلتي</b>
+      <div id="jrStats" class="muted" style="margin-top:6px">جاري التحميل…</div>
+      <div id="jrBadges" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
+    </div>
+    <div class="card">
       <b style="font-size:14px">إعدادات حسابك</b>
       <div class="muted" style="margin-top:6px">تنبيهاتك وإعداداتها صارت في زر الجرس أعلى يسار الشاشة.</div>
     </div>
@@ -616,7 +621,22 @@ async function resolveMistake(id) {
   catch (e) { alert(e.message); }
 }
 
-function loadAll() { loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
+
+async function loadJourney() {
+  try {
+    const j = await api("/journey");
+    const s = j.stats;
+    $("jrStats").innerHTML = '<div class="row"><span>أيام أتممت فيها وردك</span><b>' + s.days + '</b></div>' +
+      '<div class="row"><span>تسجيلات أرسلتها</span><b>' + s.recordings + '</b></div>' +
+      '<div class="row"><span>ملاحظات كتبتها لرفيقات</span><b>' + s.reviews + '</b></div>' +
+      '<div class="row"><span>أخطاء تثبتت منها</span><b>' + s.resolvedMistakes + '</b></div>' +
+      '<div class="row"><span>تحديات شاركتي فيها</span><b>' + s.challenges + '</b></div>' +
+      '<div class="row"><span>أوسمة</span><b>' + j.earned + ' من ' + j.total + '</b></div>';
+    $("jrBadges").innerHTML = j.badges.map(b => '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;background:' + (b.earned ? '#FFF9E6' : '#fff') + ';opacity:' + (b.earned ? 1 : .55) + '"><b style="font-size:13px;color:var(--g)">' + (b.earned ? "🏅 " : "• ") + b.title + '</b><div class="muted" style="font-size:11px;margin-top:4px">' + b.desc + '</div></div>').join("");
+  } catch (e) { $("jrStats").textContent = ""; }
+}
+
+function loadAll() { loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
 async function loadChallenges() {
   try {
