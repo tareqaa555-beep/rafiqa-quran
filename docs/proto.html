@@ -148,6 +148,30 @@ section{animation:fade .22s ease}
   <section id="p-tasmee" class="hide">
     <h1>التسميع</h1>
     <div class="card">
+      <b style="font-size:14px">سجّلي تسميعك</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">سجّلي من المايك وأرسليه لرفيقتك، وترجع لك ملاحظتها عليه.</div>
+      <div style="display:flex;gap:8px">
+        <input id="recSura" type="number" placeholder="السورة" style="flex:1">
+        <input id="recFrom" type="number" placeholder="من آية" style="flex:1">
+        <input id="recTo" type="number" placeholder="إلى آية" style="flex:1">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="recBtn" onclick="toggleRec()" style="flex:1">🎙 ابدئي التسجيل</button>
+        <span id="recTime" class="muted">0:00</span>
+      </div>
+      <audio id="recPlay" controls style="width:100%;margin-top:8px;display:none"></audio>
+      <input id="recReq" placeholder="رقم طلب التسميع (اختياري)" style="margin-top:8px">
+      <button onclick="sendRec()" id="recSend" style="display:none">أرسلي التسجيل</button>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">تسجيلات تنتظر ملاحظتك</b>
+      <div id="toReview" class="muted" style="margin-top:8px">جاري التحميل…</div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">تسجيلاتي</b>
+      <div id="myRecs" class="muted" style="margin-top:8px">لا تسجيلات بعد.</div>
+    </div>
+    <div class="card">
       <b style="font-size:14px">جلسة مباشرة</b>
       <div class="muted" style="font-size:12px;margin:6px 0">تسميع صوتي أو بالكاميرا مع رفيقتك في نفس الغرفة.</div>
       <input id="roomIn" placeholder="اسم الغرفة (مثلاً: rfiqa-1)">
@@ -504,7 +528,58 @@ async function leaveRoom() {
   $("tiles").innerHTML = "";
 }
 
-function loadAll() { loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
+
+let mediaRec = null, chunks = [], recTimer = null, recStart = 0, lastBlob = null;
+async function toggleRec() {
+  if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = e => chunks.push(e.data);
+    mediaRec.onstop = () => {
+      clearInterval(recTimer);
+      stream.getTracks().forEach(tr => tr.stop());
+      lastBlob = new Blob(chunks, { type: "audio/webm" });
+      const url = URL.createObjectURL(lastBlob);
+      $("recPlay").src = url; $("recPlay").style.display = "block";
+      $("recSend").style.display = "block";
+      $("recBtn").textContent = "🎙 سجّلي من جديد";
+    };
+    mediaRec.start();
+    recStart = Date.now();
+    $("recBtn").textContent = "⏹ إيقاف التسجيل";
+    recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); $("recTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 500);
+  } catch (e) { alert("لم نستطع فتح المايك: " + e.message); }
+}
+async function sendRec() {
+  if (!lastBlob) return;
+  if (lastBlob.size > 4 * 1024 * 1024) { alert("التسجيل طويل، خليه أقل من ثلاث دقائق"); return; }
+  const reader = new FileReader();
+  reader.onloadend = async () => {
+    try {
+      await api("/recordings", { method: "POST", body: JSON.stringify({ audio: reader.result, sura: Number($("recSura").value || 1), ayahFrom: Number($("recFrom").value || 1), ayahTo: Number($("recTo").value || 1), durationSec: Math.floor((Date.now() - recStart) / 1000), requestId: $("recReq").value || undefined }) });
+      $("recSend").style.display = "none";
+      loadRecordings();
+      alert("أُرسل التسجيل");
+    } catch (e) { alert(e.message); }
+  };
+  reader.readAsDataURL(lastBlob);
+}
+async function loadRecordings() {
+  try {
+    const mine = await api("/recordings/mine");
+    $("myRecs").innerHTML = (mine || []).length ? mine.map(r => '<div class="row"><span>سورة ' + r.surahFrom + ' · ' + r.ayahFrom + '–' + r.ayahTo + ' <span class="muted">' + r.durationSec + 'ث</span></span><span class="muted" style="font-size:12px">' + (r.reviewNotes ? "ملاحظة: " + r.reviewNotes : "بانتظار الملاحظة") + '</span></div>').join("") : "لا تسجيلات بعد.";
+    const rev = await api("/recordings/to-review");
+    $("toReview").innerHTML = (rev || []).length ? rev.map(r => '<div class="card" style="margin-bottom:8px"><div class="muted">سورة ' + r.surahFrom + ' · ' + r.ayahFrom + '–' + r.ayahTo + '</div><audio controls src="' + r.url + '" style="width:100%;margin:6px 0"></audio><input id="nt_' + r.id + '" placeholder="اكتبي ملاحظتك"><button style="height:36px;font-size:13px" onclick="sendNote(\'' + r.id + '\')">حفظ الملاحظة</button></div>').join("") : "لا شيء ينتظرك.";
+  } catch (e) { $("toReview").textContent = ""; }
+}
+async function sendNote(id) {
+  try { await api("/recordings/" + id + "/notes", { method: "POST", body: JSON.stringify({ notes: $("nt_" + id).value }) }); loadRecordings(); }
+  catch (e) { alert(e.message); }
+}
+
+function loadAll() { loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
 async function loadChallenges() {
   try {
