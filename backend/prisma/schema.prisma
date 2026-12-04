@@ -96,6 +96,8 @@ model User {
 // One-time password sent by SMS. Only the hash is stored.
 model OtpCode {
   id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
   phone     String
   codeHash  String
   expiresAt DateTime
