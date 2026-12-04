@@ -148,6 +148,17 @@ section{animation:fade .22s ease}
   <section id="p-tasmee" class="hide">
     <h1>التسميع</h1>
     <div class="card">
+      <b style="font-size:14px">اختبار الإتقان</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">خمس أسئلة: أي آية تأتي بعد هذه؟ من نص المصحف نفسه.</div>
+      <div style="display:flex;gap:8px">
+        <input id="qzSura" type="number" placeholder="السورة" style="flex:1">
+        <input id="qzFrom" type="number" placeholder="من آية" style="flex:1">
+        <input id="qzTo" type="number" placeholder="إلى آية" style="flex:1">
+      </div>
+      <button onclick="startQuiz()">ابدئي الاختبار</button>
+      <div id="quizBox" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
       <b style="font-size:14px">جدول المراجعة</b>
       <div class="muted" style="font-size:12px;margin:6px 0">المراجعة على بعد يوم، ثلاثة، أسبوع، أسبوعين، شهر.</div>
       <div id="revList" class="muted">جاري التحميل…</div>
@@ -634,6 +645,35 @@ async function loadJourney() {
       '<div class="row"><span>أوسمة</span><b>' + j.earned + ' من ' + j.total + '</b></div>';
     $("jrBadges").innerHTML = j.badges.map(b => '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;background:' + (b.earned ? '#FFF9E6' : '#fff') + ';opacity:' + (b.earned ? 1 : .55) + '"><b style="font-size:13px;color:var(--g)">' + (b.earned ? "🏅 " : "• ") + b.title + '</b><div class="muted" style="font-size:11px;margin-top:4px">' + b.desc + '</div></div>').join("");
   } catch (e) { $("jrStats").textContent = ""; }
+}
+
+
+let quizData = null, quizIdx = 0, quizScore = 0;
+async function startQuiz() {
+  try {
+    $("quizBox").innerHTML = '<div class="muted">جاري التحضير…</div>';
+    quizData = await api("/tests/quiz?sura=" + Number($("qzSura").value || 67) + "&from=" + Number($("qzFrom").value || 1) + "&to=" + Number($("qzTo").value || 10));
+    quizIdx = 0; quizScore = 0;
+    renderQuiz();
+  } catch (e) { $("quizBox").textContent = e.message; }
+}
+function renderQuiz() {
+  if (!quizData || !quizData.questions.length) { $("quizBox").innerHTML = '<div class="muted">لا أسئلة في هذا النطاق.</div>'; return; }
+  if (quizIdx >= quizData.questions.length) {
+    $("quizBox").innerHTML = '<div class="card" style="background:#FFF9E6"><b>نتيجتك: ' + quizScore + ' من ' + quizData.questions.length + '</b><div class="muted" style="margin-top:6px">' + (quizScore === quizData.questions.length ? "ما شاء الله، أتقنتِ." : "أعيدي مراجعة الآيات التي أخطأت فيها.") + '</div></div>';
+    return;
+  }
+  const q = quizData.questions[quizIdx];
+  $("quizBox").innerHTML = '<div class="muted" style="font-size:12px">سؤال ' + (quizIdx + 1) + ' من ' + quizData.questions.length + ' · الآية ' + q.promptAyah + '</div>' +
+    '<div dir="rtl" style="font-family:Messiri,serif;font-size:17px;line-height:2;margin:8px 0;color:var(--g)">' + q.prompt + '</div>' +
+    q.options.map((o, k) => '<button class="ghost" style="display:block;width:100%;text-align:right;margin-bottom:6px;font-family:Messiri,serif;font-size:15px;line-height:1.9" onclick="answerQuiz(' + k + ')">' + o + '</button>').join("");
+}
+function answerQuiz(k) {
+  const q = quizData.questions[quizIdx];
+  if (k === q.correct) { quizScore++; }
+  else { api("/revision/mistakes", { method: "POST", body: JSON.stringify({ sura: quizData.sura, ayah: q.promptAyah, kind: "HIFZ", note: "خطأ في اختبار الإتقان" }) }).catch(() => {}); }
+  quizIdx++;
+  renderQuiz();
 }
 
 function loadAll() { loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
