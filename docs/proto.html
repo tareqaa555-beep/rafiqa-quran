@@ -148,6 +148,22 @@ section{animation:fade .22s ease}
   <section id="p-tasmee" class="hide">
     <h1>التسميع</h1>
     <div class="card">
+      <b style="font-size:14px">جدول المراجعة</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">المراجعة على بعد يوم، ثلاثة، أسبوع، أسبوعين، شهر.</div>
+      <div id="revList" class="muted">جاري التحميل…</div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">سجل الأخطاء</b>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="mkSura" type="number" placeholder="السورة" style="flex:1">
+        <input id="mkAyah" type="number" placeholder="الآية" style="flex:1">
+        <select id="mkKind" style="flex:1"><option value="HIFZ">حفظ</option><option value="TAJWEED">تجويد</option><option value="TARTEEL">ترتيل</option></select>
+      </div>
+      <input id="mkNote" placeholder="نوع الخطأ (اختياري)">
+      <button onclick="addMistake()">سجّلي الخطأ</button>
+      <div id="mkList" class="muted" style="margin-top:8px">لا أخطاء مسجلة.</div>
+    </div>
+    <div class="card">
       <b style="font-size:14px">سجّلي تسميعك</b>
       <div class="muted" style="font-size:12px;margin:6px 0">سجّلي من المايك وأرسليه لرفيقتك، وترجع لك ملاحظتها عليه.</div>
       <div style="display:flex;gap:8px">
@@ -579,7 +595,28 @@ async function sendNote(id) {
   catch (e) { alert(e.message); }
 }
 
-function loadAll() { loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
+
+async function loadRevision() {
+  try {
+    const s = await api("/revision/schedule");
+    $("revList").innerHTML = (s.today && s.today.length) ? s.today.map(d => '<div class="row"><span>الآيات ' + d.ayahFrom + '–' + d.ayahTo + '</span><span class="muted">مر عليها ' + d.ageDays + ' يوم · قوة ' + d.strength + '%</span></div>').join("") : '<div>لا مراجعة مستحقة اليوم، كملي وردك.</div>';
+    const m = await api("/revision/mistakes");
+    $("mkList").innerHTML = (m || []).length ? m.map(x => '<div class="row"><span>' + x.sura + ':' + x.ayah + ' <span class="muted">' + (x.kind === "HIFZ" ? "حفظ" : x.kind === "TAJWEED" ? "تجويد" : "ترتيل") + (x.note ? " · " + x.note : "") + '</span></span>' + (x.resolved ? '<span class="muted">تم</span>' : '<button class="ghost" style="height:30px;font-size:12px;padding:0 10px" onclick="resolveMistake(\'' + x.id + '\')">تثبت</button>') + '</div>').join("") : "لا أخطاء مسجلة.";
+  } catch (e) { $("revList").textContent = ""; }
+}
+async function addMistake() {
+  try {
+    await api("/revision/mistakes", { method: "POST", body: JSON.stringify({ sura: Number($("mkSura").value || 1), ayah: Number($("mkAyah").value || 1), kind: $("mkKind").value, note: $("mkNote").value }) });
+    $("mkNote").value = "";
+    loadRevision();
+  } catch (e) { alert(e.message); }
+}
+async function resolveMistake(id) {
+  try { await api("/revision/mistakes/" + id + "/resolve", { method: "POST", body: "{}" }); loadRevision(); }
+  catch (e) { alert(e.message); }
+}
+
+function loadAll() { loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
 async function loadChallenges() {
   try {
