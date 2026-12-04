@@ -34,6 +34,14 @@ export class QuranService {
     };
   }
 
+  /** Recitation audio for a whole sura from a public edition. */
+  async libraryAudio(sura: number, edition = 'ar.alafasy') {
+    const res = await fetch('https://api.alquran.cloud/v1/surah/' + sura + '/' + edition);
+    const data: any = await res.json();
+    const ayahs = (data?.data?.ayahs || []).map((a: any) => ({ ayah: a.numberInSurah, url: a.audio }));
+    return { sura, edition, ayahs };
+  }
+
   async mark(userId: string, body: any) {
     const sura = Number(body.sura || 1);
     const ayah = Number(body.ayah || 1);
@@ -58,6 +66,11 @@ export class QuranController {
   @Get('sura/:n')
   sura(@Req() req: any, @Param('n') n: string) {
     return this.service.sura(req.user.id, Number(n));
+  }
+
+  @Get('audio/:sura')
+  audio(@Param('sura') sura: string) {
+    return this.service.libraryAudio(Number(sura || 1));
   }
 
   @Post('mark')
