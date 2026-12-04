@@ -68,6 +68,15 @@ export class AuthService {
    * a JWT. The user row is created on first successful verification.
    */
   async verifyOtp(phone: string, code: string): Promise<VerifyOtpResult> {
+    // The owner's account is promoted to ADMIN so the content panel is reachable.
+    if (process.env.ADMIN_PHONE) {
+      const digits = phone.replace(/\D/g, '');
+      const admin = process.env.ADMIN_PHONE.replace(/\D/g, '');
+      if (digits.endsWith(admin.slice(-9))) {
+        await this.prisma.user.updateMany({ where: { phone }, data: { role: 'ADMIN' } });
+      }
+    }
+
     const otp = await this.prisma.otpCode.findFirst({
       where: {
         phone,
