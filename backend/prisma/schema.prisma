@@ -514,3 +514,11 @@ model Mistake {
 
   @@index([userId, resolved])
 }
+
+// نصوص السور من مصدر موثق، مخزنة مرة واحدة للاختبارات والمصحف.
+model QuranSura {
+  sura      Int      @id
+  ayahs     String
+  source    String
+  createdAt DateTime @default(now())
+}
