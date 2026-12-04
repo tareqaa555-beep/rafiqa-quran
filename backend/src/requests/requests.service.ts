@@ -7,6 +7,7 @@ import {
 import { RecitationRequest, RequestStatus } from '@prisma/client';
 import { PublicUser } from '../common/types/public-user';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.module';
 import { CreateRequestDto } from './dto/create-request.dto';
 
 export interface RequestWithPeople extends RecitationRequest {
@@ -22,7 +23,10 @@ const peopleInclude = {
 
 @Injectable()
 export class RequestsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   /** Creates an OPEN request owned by the current user. */
   async create(ownerId: string, dto: CreateRequestDto): Promise<RequestWithPeople> {
@@ -42,7 +46,6 @@ export class RequestsService {
         mediaMode: dto.mediaMode,
         sura: dto.sura,
         suraTo: dto.suraTo ?? dto.sura,
-        durationMin: dto.durationMin ?? 15,
         ayahFrom: dto.ayahFrom,
         ayahTo: dto.ayahTo,
         scheduledAt,
