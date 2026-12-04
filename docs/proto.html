@@ -536,12 +536,26 @@ async function accept(id) {
   try { await api("/requests/" + id + "/accept", { method: "POST", body: "{}" }); loadReqs(); }
   catch (e) { alert(e.message); }
 }
+let halaqatCache = [];
 async function loadHalaqat() {
   try {
     const list = await api("/halaqa");
-    const arr = Array.isArray(list) ? list : (list.data || []);
-    $("hlq").innerHTML = arr.length ? arr.map(h => '<div class="row"><div><b>' + h.title + '</b><div class="muted" style="font-size:12px">' + (h.members ? h.members.length : 0) + '/10 مشتركة</div></div><button style="width:auto;height:38px;padding:0 14px;font-size:13px" onclick="joinH(\'' + h.id + '\')">انضمام</button></div>').join("") : '<div>لا توجد حلقات بعد.</div>';
+    halaqatCache = Array.isArray(list) ? list : (list.data || []);
+    renderHlq();
   } catch (e) { $("hlq").textContent = e.message; }
+}
+function renderHlq() {
+  const q = (($("hq") && $("hq").value) || "").trim();
+  const lvl = ($("hlvl") && $("hlvl").value) || "";
+  const typ = ($("htyp") && $("htyp").value) || "";
+  const arr = halaqatCache.filter(h => {
+    const hay = ((h.title || "") + " " + (h.teacherName || h.teacher?.name || "") + " " + (h.description || "")).toLowerCase();
+    const okQ = !q || hay.includes(q.toLowerCase());
+    const okL = !lvl || String(h.level || "") === lvl;
+    const okT = !typ || String(h.type || "") === typ;
+    return okQ && okL && okT;
+  });
+  $("hlq").innerHTML = arr.length ? arr.map(h => '<div class="row"><div><b>' + h.title + '</b><div class="muted" style="font-size:12px">' + (h.members ? h.members.length : 0) + '/10 مشتركة' + (h.teacherName || h.teacher?.name ? " · " + (h.teacherName || h.teacher?.name) : "") + '</div></div><button style="width:auto;height:38px;padding:0 14px;font-size:13px" onclick="joinH(\'' + h.id + '\')">انضمام</button></div>').join("") : '<div>ما فيه حلقات مطابقة.</div>';
 }
 async function joinH(id) {
   try { await api("/halaqa/" + id + "/join", { method: "POST", body: "{}" }); loadHalaqat(); }
