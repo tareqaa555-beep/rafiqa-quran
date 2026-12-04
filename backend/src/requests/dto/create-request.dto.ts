@@ -25,6 +25,13 @@ export class CreateRequestDto {
   @Max(114)
   suraTo?: number;
 
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(5)
+  @Max(120)
+  durationMin?: number;
+
   @Type(() => Number)
   @IsInt()
   @Min(1)
