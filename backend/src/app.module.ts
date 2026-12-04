@@ -12,6 +12,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RequestsModule } from './requests/requests.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { JourneyModule } from './journey/journey.module';
+import { QuranModule } from './quran/quran.module';
 import { QuizModule } from './tests/quiz.module';
 import { RevisionModule } from './revision/revision.module';
 import { RtcModule } from './rtc/rtc.module';
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module';
     RevisionModule,
     JourneyModule,
     QuizModule,
+    QuranModule,
   ],
   controllers: [HealthController],
 })
