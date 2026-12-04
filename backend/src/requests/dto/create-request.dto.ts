@@ -22,6 +22,12 @@ export class CreateRequestDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(114)
+  suraTo?: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @Max(286)
   ayahFrom: number;
 
