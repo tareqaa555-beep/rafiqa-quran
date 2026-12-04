@@ -534,3 +534,36 @@ model MemorizedAyah {
   @@unique([userId, sura, ayah])
   @@index([userId, sura])
 }
+
+// رفيقة الطوارئ: طلب تسميع عاجل تلتقطه أول رفيقة.
+model EmergencyRequest {
+  id         String   @id @default(cuid())
+  userId     String
+  note       String?
+  status     String   @default("OPEN")
+  answeredBy String?
+  createdAt  DateTime @default(now())
+
+  @@index([status])
+}
+
+// الختمة العائلية: سورة كاملة أو أجزاء يوزعها الأهل بينهم.
+model Khatma {
+  id        String      @id @default(cuid())
+  ownerId   String
+  name      String
+  juzCount  Int         @default(30)
+  createdAt DateTime    @default(now())
+  parts     KhatmaPart[]
+}
+
+model KhatmaPart {
+  id        String   @id @default(cuid())
+  khatmaId  String
+  khatma    Khatma   @relation(fields: [khatmaId], references: [id], onDelete: Cascade)
+  juz       Int
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([khatmaId, juz])
+}
