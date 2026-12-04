@@ -1,0 +1,313 @@
+// ---------------------------------------------------------------------------
+// رفيقة القرآن — Prisma schema (PostgreSQL)
+//
+// IMPORTANT: QuranVerse holds the approved Quranic text. It is READ-ONLY for
+// the AI layer: the assistant may only reference rows from this table and must
+// never rewrite, paraphrase or invent ayat. Every ayah is linked to its sura,
+// ayah number, juz and page so any AI answer can be cited precisely.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  LEARNER
+  TEACHER
+  ADMIN
+}
+
+enum RequestType {
+  HIFZ // new memorisation
+  MURAJAA // revision
+}
+
+enum MediaMode {
+  AUDIO
+  VIDEO // video is required for blind (غيباً) memorisation tests
+}
+
+enum RequestStatus {
+  OPEN
+  ACCEPTED
+  DONE
+  CANCELLED
+}
+
+enum HalaqaStatus {
+  OPEN
+  ACTIVE
+  CLOSED
+}
+
+enum SessionKind {
+  REQUEST
+  HALAQA
+}
+
+enum HalaqaMemberRole {
+  TEACHER
+  LEARNER
+}
+
+enum AiMessageRole {
+  user
+  assistant
+}
+
+// ---------------------------------------------------------------------------
+// Accounts
+// ---------------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  city      String?
+  role      Role     @default(LEARNER)
+  level     Int      @default(1)
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  otpCodes          OtpCode[]
+  requests          RecitationRequest[] @relation("RequestOwner")
+  acceptedRequests  RecitationRequest[] @relation("RequestPartner")
+  halaqat           Halaqa[]           @relation("HalaqaTeacher")
+  halaqaMembers     HalaqaMember[]
+  recordings        Recording[]
+  notes             Note[]
+  notifications     Notification[]
+  achievements      UserAchievement[]
+  aiConversations   AiConversation[]
+  aiUsage           AiUsage[]
+
+  @@index([role])
+}
+
+// One-time password sent by SMS. Only the hash is stored.
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, consumed])
+}
+
+// ---------------------------------------------------------------------------
+// Shared recitation (التسميع التشاركي)
+// ---------------------------------------------------------------------------
+
+model RecitationRequest {
+  id          String        @id @default(cuid())
+  ownerId     String
+  owner       User          @relation("RequestOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  type        RequestType
+  mediaMode   MediaMode
+  sura        Int
+  ayahFrom    Int
+  ayahTo      Int
+  scheduledAt DateTime?
+  status      RequestStatus @default(OPEN)
+  partnerId   String?
+  partner     User?         @relation("RequestPartner", fields: [partnerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+
+  sessions Session[]
+
+  @@index([status, createdAt])
+  @@index([ownerId])
+}
+
+// ---------------------------------------------------------------------------
+// Halaqat (حلقات المعلمات المتطوعات)
+// ---------------------------------------------------------------------------
+
+model Halaqa {
+  id          String       @id @default(cuid())
+  teacherId   String
+  teacher     User         @relation("HalaqaTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  title       String
+  specialty   String? // تخصص الحلقة: حفظ / تجويد / مراجعة ...
+  level       Int? // مستوى الحلقة 1..5
+  maxLearners Int          @default(10) // spec: at most 10 learners + the teacher
+  schedule    String // free text or cron-like description of the weekly schedule
+  status      HalaqaStatus @default(OPEN)
+  createdAt   DateTime     @default(now())
+
+  members  HalaqaMember[]
+  sessions Session[]
+
+  @@index([status])
+  @@index([teacherId])
+}
+
+model HalaqaMember {
+  id       String           @id @default(cuid())
+  halaqaId String
+  halaqa   Halaqa           @relation(fields: [halaqaId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     HalaqaMemberRole @default(LEARNER)
+  joinedAt DateTime         @default(now())
+
+  @@unique([halaqaId, userId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Live sessions and recordings
+// ---------------------------------------------------------------------------
+
+model Session {
+  id        String      @id @default(cuid())
+  kind      SessionKind
+  roomName  String      @unique // LiveKit-style room name
+  requestId String?
+  request   RecitationRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  halaqaId  String?
+  halaqa    Halaqa?     @relation(fields: [halaqaId], references: [id], onDelete: SetNull)
+  startedAt DateTime    @default(now())
+  endedAt   DateTime?
+  notes     String?
+
+  recordings Recording[]
+
+  @@index([requestId])
+  @@index([halaqaId])
+}
+
+model Recording {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url         String
+  durationSec Int      @default(0)
+  surahFrom   Int
+  ayahFrom    Int
+  ayahTo      Int
+  reviewNotes String?
+  createdAt   DateTime @default(now())
+
+  notes Note[]
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model Note {
+  id          String    @id @default(cuid())
+  recordingId String
+  recording   Recording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body        String
+  createdAt   DateTime  @default(now())
+
+  @@index([recordingId])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications and achievements
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // REQUEST_ACCEPTED | HALAQA_INVITE | ACHIEVEMENT | AI_TIP ...
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Achievement {
+  id    String @id @default(cuid())
+  code  String @unique // e.g. FIRST_HALAQA, JUZ_30_COMPLETE
+  title String
+
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  earnedAt      DateTime    @default(now())
+
+  @@id([userId, achievementId])
+}
+
+// ---------------------------------------------------------------------------
+// Approved Quran text — read-only for the AI layer
+// ---------------------------------------------------------------------------
+
+model QuranVerse {
+  id          String @id @default(cuid())
+  sura        Int
+  ayah        Int
+  juz         Int
+  page        Int
+  textUthmani String // Uthmani script, exactly as approved; never AI-generated
+
+  @@unique([sura, ayah])
+  @@index([juz])
+}
+
+// ---------------------------------------------------------------------------
+// AI layer («رفيقتي الذكية»)
+// ---------------------------------------------------------------------------
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  createdAt DateTime @default(now())
+
+  messages AiMessage[]
+
+  @@index([userId, createdAt])
+}
+
+model AiMessage {
+  id             String        @id @default(cuid())
+  conversationId String
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           AiMessageRole
+  content        String
+  createdAt      DateTime      @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// Daily per-user budget: messages count, tokens and estimated cost.
+model AiUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       String // UTC calendar day, format YYYY-MM-DD
+  messages  Int      @default(0)
+  tokens    Int      @default(0)
+  costCents Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, day])
+}
