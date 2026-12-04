@@ -348,8 +348,11 @@ section{animation:fade .22s ease}
       <div id="jrBadges" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
     </div>
     <div class="card">
-      <b style="font-size:14px">إعدادات حسابك</b>
-      <div class="muted" style="margin-top:6px">تنبيهاتك وإعداداتها صارت في زر الجرس أعلى يسار الشاشة.</div>
+      <b style="font-size:14px">بياناتي</b>
+      <input id="pfName" placeholder="اسمك">
+      <input id="pfCity" placeholder="مدينتك">
+      <button onclick="saveProfile()">حفظ</button>
+      <div class="muted" style="font-size:12px;margin-top:6px">إشعاراتك وإعداداتها صارت في زر الجرس أعلى يسار الشاشة.</div>
     </div>
     <button class="ghost" onclick="logout()">تسجيل الخروج</button>
   </section>
@@ -840,7 +843,25 @@ async function searchQuran() {
   } catch (e) { $("seRes").textContent = e.message; }
 }
 
-function loadAll() { loadCommunity(); loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
+
+async function loadProfile() {
+  try {
+    const me = await api("/users/me");
+    if ($("pfName")) $("pfName").value = me.name || "";
+    if ($("pfCity")) $("pfCity").value = me.city || "";
+    const g = $("greet");
+    if (g && me.name) g.textContent = "السلام عليكم، " + me.name;
+  } catch (e) { /* اختياري */ }
+}
+async function saveProfile() {
+  try {
+    await api("/users/me", { method: "PATCH", body: JSON.stringify({ name: $("pfName").value, city: $("pfCity").value }) });
+    loadProfile();
+    alert("تم الحفظ");
+  } catch (e) { alert(e.message); }
+}
+
+function loadAll() { loadProfile(); loadCommunity(); loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
 async function loadChallenges() {
   try {
