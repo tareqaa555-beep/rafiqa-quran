@@ -567,3 +567,29 @@ model KhatmaPart {
 
   @@unique([khatmaId, juz])
 }
+
+// شبكة المعلمات: ملف تعريفي لكل من تسمّع لغيرهن.
+model TeacherProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  bio       String?
+  city      String?
+  specialty String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([city, specialty])
+}
+
+// طلب إجازة في سورة معينة من معلمة.
+model IjazaRequest {
+  id        String   @id @default(cuid())
+  userId    String
+  teacherId String?
+  sura      Int
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([teacherId, status])
+}
