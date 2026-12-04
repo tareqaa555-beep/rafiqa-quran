@@ -10,6 +10,7 @@ import { HalaqatModule } from './halaqat/halaqat.module';
 import { PlanModule } from './plan/plan.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestsModule } from './requests/requests.module';
+import { RtcModule } from './rtc/rtc.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { UsersModule } from './users/users.module';
 
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     NotificationsModule,
     AdminModule,
     PlanModule,
+    RtcModule,
   ],
   controllers: [HealthController],
 })
