@@ -42,6 +42,7 @@ export class RequestsService {
         mediaMode: dto.mediaMode,
         sura: dto.sura,
         suraTo: dto.suraTo ?? dto.sura,
+        durationMin: dto.durationMin ?? 15,
         ayahFrom: dto.ayahFrom,
         ayahTo: dto.ayahTo,
         scheduledAt,
