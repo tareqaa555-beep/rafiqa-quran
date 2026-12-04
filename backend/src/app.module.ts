@@ -7,6 +7,7 @@ import { ContentModule } from './content/content.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { HealthController } from './health/health.controller';
 import { HalaqatModule } from './halaqat/halaqat.module';
+import { PlanModule } from './plan/plan.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestsModule } from './requests/requests.module';
 import { SessionsModule } from './sessions/sessions.module';
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module';
     ContentModule,
     NotificationsModule,
     AdminModule,
+    PlanModule,
   ],
   controllers: [HealthController],
 })
