@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة إدارة رفيقة القرآن</title>
+<style>
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Messiri;src:url(fonts/messiri-700.woff2) format('woff2');font-weight:700}
+:root{--g:#12513E;--gold:#D9B44A;--bg:#F4F1EA;--line:#E4DFD3;--ink:#1D2A24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tajawal,system-ui,sans-serif;color:var(--ink);padding:16px}
+h1{font-family:Messiri,serif;font-size:20px;color:var(--g);margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:8px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--g);color:#fff;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+button.ghost{background:#fff;color:var(--g);border:1px solid var(--line)}
+button.warn{background:#B4453A}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.row:last-child{border:0}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
+.tab{padding:8px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:13px;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--g);color:#fff;border-color:var(--g)}
+.muted{color:#6B7A73;font-size:12px}
+.hide{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<h1>لوحة إدارة رفيقة القرآن</h1>
+
+<div id="gate">
+  <div class="card" id="s1">
+    <div class="muted">دخول المشرفة</div>
+    <input id="phone" type="tel" value="773210030">
+    <button onclick="sendOtp()">أرسل الرمز</button>
+    <div id="e1" class="muted" style="color:#B4453A;margin-top:6px"></div>
+  </div>
+  <div class="card hide" id="s2">
+    <div class="muted">رمز التحقق</div>
+    <input id="code" type="text" inputmode="numeric" placeholder="6 أرقام">
+    <button onclick="verify()">دخول</button>
+    <div id="e2" class="muted" style="color:#B4453A;margin-top:6px"></div>
+  </div>
+</div>
+
+<div id="panel" class="hide">
+  <div class="tabs" id="tabs">
+    <div class="tab on" data-t="ov">نظرة عامة</div>
+    <div class="tab" data-t="bn">البنرات</div>
+    <div class="tab" data-t="dy">المحتوى اليومي</div>
+    <div class="tab" data-t="ch">التحديات</div>
+    <div class="tab" data-t="ms">الرسائل</div>
+    <div class="tab" data-t="no">إشعار عام</div>
+  </div>
+
+  <div id="v-ov"></div>
+
+  <div id="v-bn" class="hide">
+    <div class="card">
+      <div class="muted">بنر جديد</div>
+      <input id="bnTitle" placeholder="العنوان">
+      <input id="bnDesc" placeholder="الوصف">
+      <div class="grid2"><input id="bnBtn" placeholder="نص الزر"><input id="bnRoute" placeholder="الوجهة: home/tasmee/companions/ai/profile"></div>
+      <div class="grid2"><input id="bnStart" type="date"><input id="bnEnd" type="date"></div>
+      <input id="bnOrder" type="number" placeholder="الترتيب" value="0">
+      <button onclick="createBanner()">إضافة البنر</button>
+    </div>
+    <div id="bnList"></div>
+  </div>
+
+  <div id="v-dy" class="hide">
+    <div class="card">
+      <div class="muted">محتوى يوم جديد</div>
+      <div class="grid2"><input id="dySura" type="number" placeholder="رقم السورة"><input id="dyAyah" type="number" placeholder="رقم الآية"></div>
+      <input id="dyText" placeholder="نص الآية (يُنسخ من مصحف معتمد)">
+      <textarea id="dyTad" placeholder="التدبر مع ذكر المصدر"></textarea>
+      <div class="grid2"><input id="dyWord" placeholder="كلمة اليوم"><input id="dySrc" placeholder="اسم المصدر"></div>
+      <input id="dyQ" placeholder="سؤال اليوم">
+      <button onclick="createDaily()">نشر المحتوى</button>
+    </div>
+    <div id="dyList"></div>
+  </div>
+
+  <div id="v-ch" class="hide">
+    <div class="card">
+      <div class="muted">تحدي جديد</div>
+      <input id="chTitle" placeholder="العنوان">
+      <input id="chDesc" placeholder="الوصف">
+      <div class="grid2"><select id="chType"><option value="HIFZ">حفظ</option><option value="MURAJAA">مراجعة</option><option value="KHATMA">ختمة</option><option value="MUTASHABIHAT">متشابهات</option><option value="WIRD">ورد</option></select><input id="chGoal" type="number" placeholder="الهدف" value="7"></div>
+      <div class="grid2"><input id="chUnit" placeholder="وحدة الهدف" value="يوم"><input id="chDays" type="number" placeholder="المدة بالأيام" value="7"></div>
+      <input id="chRules" placeholder="شروط الإنجاز">
+      <button onclick="createChallenge()">إضافة التحدي</button>
+    </div>
+    <div id="chList"></div>
+  </div>
+
+  <div id="v-ms" class="hide">
+    <div class="card">
+      <div class="muted">رسالة تفاعلية</div>
+      <select id="msTrigger"><option value="WELCOME">ترحيب بالجديدة</option><option value="FIRST_SESSION">بعد أول تسميع</option><option value="SURA_DONE">إتمام سورة</option><option value="GOAL_MISSED">لم تكمل هدفها</option><option value="KHATMA_DONE">إتمام ختمة</option></select>
+      <input id="msTitle" placeholder="العنوان">
+      <textarea id="msBody" placeholder="النص"></textarea>
+      <button onclick="createMessage()">إضافة الرسالة</button>
+    </div>
+    <div id="msList"></div>
+  </div>
+
+  <div id="v-no" class="hide">
+    <div class="card">
+      <div class="muted">إشعار لكل العضوات</div>
+      <input id="noTitle" placeholder="العنوان">
+      <textarea id="noBody" placeholder="النص"></textarea>
+      <button onclick="broadcast()">إرسال</button>
+      <div id="noRes" class="muted" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://rafiqa-api.onrender.com/api";
+let token = localStorage.getItem("adminToken") || "";
+const $ = id => document.getElementById(id);
+async function call(path, opts = {}) {
+  const res = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(opts.headers || {}) } });
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) throw new Error((data && data.message) || "خطأ في الطلب");
+  return data;
+}
+async function sendOtp() {
+  try { await call("/auth/request-otp", { method: "POST", body: JSON.stringify({ phone: $("phone").value }) }); $("s1").classList.add("hide"); $("s2").classList.remove("hide"); }
+  catch (e) { $("e1").textContent = e.message; }
+}
+async function verify() {
+  try {
+    const r = await call("/auth/verify-otp", { method: "POST", body: JSON.stringify({ phone: $("phone").value, code: $("code").value }) });
+    token = r.token || r.accessToken;
+    if (!token) throw new Error("لم يصل رمز الدخول");
+    localStorage.setItem("adminToken", token);
+    await open();
+  } catch (e) { $("e2").textContent = e.message; }
+}
+async function open() {
+  try {
+    const ov = await call("/admin/overview");
+    $("gate").classList.add("hide");
+    $("panel").classList.remove("hide");
+    $("v-ov").innerHTML = '<div class="card"><b>الأرقام</b><div class="row"><span>العضوات</span><b>' + ov.members + '</b></div><div class="row"><span>طلبات التسميع</span><b>' + ov.requests + '</b></div><div class="row"><span>الحلقات</span><b>' + ov.halaqat + '</b></div><div class="row"><span>التحديات</span><b>' + ov.challenges + '</b></div><div class="row"><span>البنرات</span><b>' + ov.banners + '</b></div></div><div id="ovStats"></div>';
+    loadBanners(); loadDaily(); loadChallenges(); loadMessages(); loadStats();
+  } catch (e) {
+    $("e2").textContent = "هذا الحساب ليس مشرفة: " + e.message;
+  }
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const t = e.target.dataset && e.target.dataset.t;
+  if (!t) return;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.t === t));
+  ["ov", "bn", "dy", "ch", "ms", "no"].forEach(k => $("v-" + k).classList.toggle("hide", k !== t));
+});
+async function loadStats() {
+  try {
+    const s = await call("/admin/banners/stats");
+    $("ovStats").innerHTML = '<div class="card"><b>أداء البنرات</b>' + (s.length ? s.map(b => '<div class="row"><span>' + b.title + '</span><span class="muted">' + b.views + ' مشاهدة · ' + b.clicks + ' نقرة · ' + b.ctr + '%</span></div>').join("") : '<div class="muted">لا بنرات</div>') + '</div>';
+  } catch (e) { /* ignore */ }
+}
+async function loadBanners() {
+  try {
+    const list = await call("/admin/banners");
+    $("bnList").innerHTML = '<div class="card"><b>البنرات الحالية</b>' + (list.length ? list.map(b => '<div class="row"><span>' + b.title + ' <span class="muted">(' + b.views + '/' + b.clicks + ')</span></span><span><button class="ghost" onclick="toggleBanner(\'' + b.id + '\',' + (!b.active) + ')">' + (b.active ? "إيقاف" : "تفعيل") + '</button> <button class="warn" onclick="delBanner(\'' + b.id + '\')">حذف</button></span></div>').join("") : '<div class="muted">لا يوجد</div>') + '</div>';
+  } catch (e) { $("bnList").textContent = e.message; }
+}
+async function createBanner() {
+  try {
+    await call("/admin/banners", { method: "POST", body: JSON.stringify({ title: $("bnTitle").value, description: $("bnDesc").value, buttonText: $("bnBtn").value, targetRoute: $("bnRoute").value, startAt: $("bnStart").value || null, endAt: $("bnEnd").value || null, order: Number($("bnOrder").value || 0) }) });
+    loadBanners(); loadStats();
+  } catch (e) { alert(e.message); }
+}
+async function toggleBanner(id, active) { try { await call("/admin/banners/" + id, { method: "PATCH", body: JSON.stringify({ active }) }); loadBanners(); } catch (e) { alert(e.message); } }
+async function delBanner(id) { if (!confirm("حذف البنر؟")) return; try { await call("/admin/banners/" + id, { method: "DELETE" }); loadBanners(); loadStats(); } catch (e) { alert(e.message); } }
+
+async function loadDaily() {
+  try {
+    const list = await call("/admin/daily");
+    $("dyList").innerHTML = '<div class="card"><b>المحتوى المنشور</b>' + (list.length ? list.map(d => '<div class="row"><span>' + d.sura + ':' + d.ayahFrom + ' <span class="muted">' + new Date(d.day).toISOString().slice(0, 10) + '</span></span><button class="warn" onclick="delDaily(\'' + d.id + '\')">حذف</button></div>').join("") : '<div class="muted">لا يوجد</div>') + '</div>';
+  } catch (e) { $("dyList").textContent = e.message; }
+}
+async function createDaily() {
+  try {
+    await call("/admin/daily", { method: "POST", body: JSON.stringify({ sura: Number($("dySura").value), ayahFrom: Number($("dyAyah").value), ayahTo: Number($("dyAyah").value), ayahText: $("dyText").value, tadabbur: $("dyTad").value, word: $("dyWord").value, sourceName: $("dySrc").value || undefined, question: $("dyQ").value }) });
+    loadDaily();
+  } catch (e) { alert(e.message); }
+}
+async function delDaily(id) { if (!confirm("حذف المحتوى؟")) return; try { await call("/admin/daily/" + id, { method: "DELETE" }); loadDaily(); } catch (e) { alert(e.message); } }
+
+async function loadChallenges() {
+  try {
+    const list = await call("/admin/challenges");
+    $("chList").innerHTML = '<div class="card"><b>التحديات</b>' + (list.length ? list.map(c => '<div class="row"><span>' + c.title + ' <span class="muted">' + (c._count ? c._count.participants : 0) + ' مشاركة</span></span><span><button class="ghost" onclick="toggleChallenge(\'' + c.id + '\',' + (!c.active) + ')">' + (c.active ? "إيقاف" : "تفعيل") + '</button> <button class="warn" onclick="delChallenge(\'' + c.id + '\')">حذف</button></span></div>').join("") : '<div class="muted">لا يوجد</div>') + '</div>';
+  } catch (e) { $("chList").textContent = e.message; }
+}
+async function createChallenge() {
+  try {
+    await call("/admin/challenges", { method: "POST", body: JSON.stringify({ title: $("chTitle").value, description: $("chDesc").value, type: $("chType").value, goal: Number($("chGoal").value), goalUnit: $("chUnit").value, durationDays: Number($("chDays").value), rules: $("chRules").value }) });
+    loadChallenges();
+  } catch (e) { alert(e.message); }
+}
+async function toggleChallenge(id, active) { try { await call("/admin/challenges/" + id, { method: "PATCH", body: JSON.stringify({ active }) }); loadChallenges(); } catch (e) { alert(e.message); } }
+async function delChallenge(id) { if (!confirm("حذف التحدي؟")) return; try { await call("/admin/challenges/" + id, { method: "DELETE" }); loadChallenges(); } catch (e) { alert(e.message); } }
+
+async function loadMessages() {
+  try {
+    const list = await call("/admin/messages");
+    $("msList").innerHTML = '<div class="card"><b>الرسائل الحالية</b>' + (list.length ? list.map(m => '<div class="row"><span>' + m.title + ' <span class="muted">' + m.trigger + '</span></span><span><button class="ghost" onclick="toggleMessage(\'' + m.id + '\',' + (!m.active) + ')">' + (m.active ? "إيقاف" : "تفعيل") + '</button> <button class="warn" onclick="delMessage(\'' + m.id + '\')">حذف</button></span></div>').join("") : '<div class="muted">لا يوجد</div>') + '</div>';
+  } catch (e) { $("msList").textContent = e.message; }
+}
+async function createMessage() {
+  try {
+    await call("/admin/messages", { method: "POST", body: JSON.stringify({ trigger: $("msTrigger").value, title: $("msTitle").value, body: $("msBody").value }) });
+    loadMessages();
+  } catch (e) { alert(e.message); }
+}
+async function toggleMessage(id, active) { try { await call("/admin/messages/" + id, { method: "PATCH", body: JSON.stringify({ active }) }); loadMessages(); } catch (e) { alert(e.message); } }
+async function delMessage(id) { if (!confirm("حذف الرسالة؟")) return; try { await call("/admin/messages/" + id, { method: "DELETE" }); loadMessages(); } catch (e) { alert(e.message); } }
+
+async function broadcast() {
+  try {
+    const r = await call("/admin/notifications/broadcast", { method: "POST", body: JSON.stringify({ title: $("noTitle").value, body: $("noBody").value }) });
+    $("noRes").textContent = "أُرسل إلى " + r.sent + " من " + r.total + " عضوة.";
+  } catch (e) { alert(e.message); }
+}
+
+if (token) open();
+</script>
+</body>
+</html>
