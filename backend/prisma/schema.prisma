@@ -89,6 +89,7 @@ model User {
   achievements      UserAchievement[]
   aiConversations   AiConversation[]
   aiUsage           AiUsage[]
+  notificationPreference NotificationPreference?
 
   @@index([role])
 }
@@ -120,7 +121,6 @@ model RecitationRequest {
   mediaMode   MediaMode
   sura        Int
   suraTo      Int?
-  durationMin Int?
   ayahFrom    Int
   ayahTo      Int
   scheduledAt DateTime?
@@ -234,6 +234,10 @@ model Notification {
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      String // REQUEST_ACCEPTED | HALAQA_INVITE | ACHIEVEMENT | AI_TIP ...
+  category  String? // wird | recitation | request | halaqa | test | ai | achievement | khatma | challenge | welcome
+  dedupeKey String?  @unique
+  scheduledFor DateTime?
+  sentAt    DateTime?
   title     String
   body      String
   readAt    DateTime?
@@ -315,4 +319,138 @@ model AiUsage {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, day])
+}
+
+// ---------------------------------------------------------------------------
+// الإشعارات الذكية وإعداداتها
+// ---------------------------------------------------------------------------
+model NotificationPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyWird          Boolean  @default(true)
+  recitationReminder Boolean  @default(true)
+  newRequests        Boolean  @default(true)
+  halaqaReminder     Boolean  @default(true)
+  tests              Boolean  @default(true)
+  aiTips             Boolean  @default(true)
+  achievements       Boolean  @default(true)
+  khatma             Boolean  @default(true)
+  challenges         Boolean  @default(true)
+  welcome            Boolean  @default(true)
+  quietStart         String?  // "22:00"
+  quietEnd           String?  // "06:00"
+  timezone           String   @default("Asia/Aden")
+  updatedAt          DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// البنرات الإعلانية
+// ---------------------------------------------------------------------------
+model Banner {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  buttonText  String?
+  imageUrl    String?
+  targetRoute String?
+  startAt     DateTime?
+  endAt       DateTime?
+  order       Int           @default(0)
+  active      Boolean       @default(true)
+  views       Int           @default(0)
+  clicks      Int           @default(0)
+  createdAt   DateTime      @default(now())
+  events      BannerEvent[]
+
+  @@index([active, order])
+}
+
+model BannerEvent {
+  id        String   @id @default(cuid())
+  bannerId  String
+  banner    Banner   @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  userId    String?
+  type      String // VIEW | CLICK
+  createdAt DateTime @default(now())
+
+  @@index([bannerId, type])
+}
+
+// ---------------------------------------------------------------------------
+// المحتوى القرآني اليومي (نص معتمد + مصدر موثق)
+// ---------------------------------------------------------------------------
+model DailyContent {
+  id          String   @id @default(cuid())
+  day         DateTime @unique
+  sura        Int
+  ayahFrom    Int
+  ayahTo      Int
+  ayahText    String
+  tadabbur    String?
+  word        String?
+  wordMeaning String?
+  question    String?
+  challengeText String?
+  sourceName  String   @default("تفسير السعدي")
+  sourceRef   String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// التحديات القرآنية
+// ---------------------------------------------------------------------------
+model Challenge {
+  id          String   @id @default(cuid())
+  type        String // HIFZ | MURAJAA | KHATMA | MUTASHABIHAT | WIRD
+  title       String
+  description String?
+  goal        Int      @default(1)
+  goalUnit    String   @default("يوم")
+  durationDays Int     @default(7)
+  rules       String?
+  startsAt    DateTime @default(now())
+  endsAt      DateTime?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  participants ChallengeParticipant[]
+
+  @@index([active, type])
+}
+
+model ChallengeParticipant {
+  id          String    @id @default(cuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  progress    Int       @default(0)
+  completedAt DateTime?
+  joinedAt    DateTime  @default(now())
+
+  @@unique([challengeId, userId])
+}
+
+// ---------------------------------------------------------------------------
+// الرسائل التفاعلية
+// ---------------------------------------------------------------------------
+model InAppMessage {
+  id       String  @id @default(cuid())
+  trigger  String // WELCOME | FIRST_SESSION | SURA_DONE | GOAL_MISSED | KHATMA_DONE
+  title    String
+  body     String
+  active   Boolean @default(true)
+  order    Int     @default(0)
+
+  @@index([trigger, active])
+}
+
+model MessageDelivery {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  createdAt DateTime @default(now())
+  readAt    DateTime?
+
+  @@unique([messageId, userId])
 }
