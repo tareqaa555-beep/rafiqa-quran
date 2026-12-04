@@ -16,6 +16,7 @@ import { JourneyModule } from './journey/journey.module';
 import { QuranModule } from './quran/quran.module';
 import { QuizModule } from './tests/quiz.module';
 import { RevisionModule } from './revision/revision.module';
+import { TeachersModule } from './teachers/teachers.module';
 import { RtcModule } from './rtc/rtc.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { UsersModule } from './users/users.module';
@@ -41,6 +42,7 @@ import { UsersModule } from './users/users.module';
     QuizModule,
     QuranModule,
     CommunityModule,
+    TeachersModule,
   ],
   controllers: [HealthController],
 })
