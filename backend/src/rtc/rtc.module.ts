@@ -10,6 +10,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { createHmac } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { JwtGuard } from '../auth/jwt-auth.guard';
@@ -57,6 +58,28 @@ export class RtcService {
     return rows.map((r) => ({ kind: r.kind, payload: r.payload }));
   }
 
+  livekitToken(userId: string, phone: string, room: string, name?: string) {
+    const url = process.env.LIVEKIT_URL;
+    const apiKey = process.env.LIVEKIT_API_KEY;
+    const secret = process.env.LIVEKIT_API_SECRET;
+    if (!url || !apiKey || !secret) throw new Error('خدمة الصوت غير مهيأة بعد');
+    const roomName = String(room || '').trim() || 'rafiqa-room';
+    const now = Math.floor(Date.now() / 1000);
+    const header = { alg: 'HS256', typ: 'JWT' };
+    const payload = {
+      exp: now + 60 * 60 * 2,
+      iss: apiKey,
+      sub: userId,
+      name: name || phone,
+      nbf: now - 10,
+      video: { room: roomName, roomJoin: true, canPublish: true, canSubscribe: true },
+    };
+    const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const body64 = b64(header) + '.' + b64(payload);
+    const sig = createHmac('sha256', secret).update(body64).digest('base64url');
+    return { token: body64 + '.' + sig, url, room: roomName };
+  }
+
   async leave(sessionId: string) {
     await this.prisma.rtcSignal.deleteMany({ where: { sessionId } });
     return { ok: true };
@@ -67,6 +90,12 @@ export class RtcService {
 @UseGuards(JwtGuard)
 export class RtcController {
   constructor(private readonly service: RtcService) {}
+
+  /** LiveKit access token for a halaqa or one-to-one room. */
+  @Post('livekit/token')
+  livekit(@Req() req: any, @Body() body: { room: string; name?: string }) {
+    return this.service.livekitToken(req.user.id, req.user.phone, body.room, body.name);
+  }
 
   @Post(':sessionId/signal')
   signal(@Param('sessionId') sessionId: string, @Req() req: any, @Body() body: { kind: string; payload: string }) {
