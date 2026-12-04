@@ -120,6 +120,7 @@ model RecitationRequest {
   mediaMode   MediaMode
   sura        Int
   suraTo      Int?
+  durationMin Int?
   ayahFrom    Int
   ayahTo      Int
   scheduledAt DateTime?
