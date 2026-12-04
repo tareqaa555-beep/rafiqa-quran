@@ -1,0 +1,25 @@
+name: rafiqa_quran
+description: "رفيقة القرآن — منصة قرآنية نسائية للتسميع والمراجعة والحلقات."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # حزمة Flutter الرسمية للتعريب والاتجاه (ليست حزمة خارجية): تجعل منتقي
+  # التاريخ/الوقت وقوائم النسخ واللصق عربية بدل الإنجليزية.
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+  provider: ^6.1.2
+  shared_preferences: ^2.2.2
+  # intl: any لأن flutter_localizations يثبّت نسخة محددة من intl لكل إصدار
+  # Flutter؛ تركها مفتوحة يمنع تعارض النسخ عند البناء بأي إصدار مستقر حديث.
+  intl: any
+  google_fonts: ^6.2.1
+
+flutter:
+  uses-material-design: true
