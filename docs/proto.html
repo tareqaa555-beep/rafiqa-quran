@@ -280,6 +280,14 @@ section{animation:fade .22s ease}
       </div>
       <div class="muted" style="font-size:12px;margin-top:6px">اضغطي على أي آية لتعلّميها كمحفوظة. في وضع الحفظ يختفي النص لتسمّعي من ذاكرتك.</div>
     </div>
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center">
+        <b style="font-size:14px;flex:1">اسمعي السورة</b>
+        <button class="ghost" style="height:34px;font-size:13px" onclick="playSura()">تشغيل التلاوة</button>
+      </div>
+      <audio id="suraAudio" controls style="width:100%;margin-top:8px;display:none"></audio>
+      <div class="muted" style="font-size:11px;margin-top:4px">تلاوة مشاري العفاسي، من مصحف alquran.cloud.</div>
+    </div>
     <div id="suraBox" class="card" style="line-height:2.4;font-family:Messiri,serif;font-size:17px"></div>
   </section>
 
@@ -291,6 +299,7 @@ section{animation:fade .22s ease}
       <div class="chatbox">
         <input id="ask" placeholder="اسألي عن حفظك أو خطتك…">
         <button onclick="askAi()">➤</button>
+        <button id="micBtn" onclick="askVoice()" style="background:#D9B44A;color:#153027">🎙</button>
       </div>
     </div>
   </section>
@@ -722,6 +731,33 @@ async function toggleAyah(ayah) {
   } catch (e) { alert(e.message); }
 }
 function toggleBlur() { blurMode = !blurMode; renderSura(); }
+
+
+let suraAudio = null, audioList = [], audioIdx = 0;
+async function playSura() {
+  try {
+    const n = Number(($("msSura") && $("msSura").value) || 1);
+    const r = await api("/quran/audio/" + n);
+    audioList = r.ayahs.filter(a => a.url);
+    audioIdx = 0;
+    const el = $("suraAudio");
+    el.style.display = "block";
+    el.src = audioList[0].url;
+    suraAudio = el;
+    el.onended = () => { audioIdx++; if (audioIdx < audioList.length) { el.src = audioList[audioIdx].url; el.play(); } };
+    el.play();
+  } catch (e) { alert(e.message); }
+}
+function askVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("متصفحك ما يدعم الإدخال الصوتي"); return; }
+  const rec = new SR();
+  rec.lang = "ar-SA";
+  rec.onresult = e => { $("ask").value = e.results[0][0].transcript; askAi(); };
+  rec.start();
+  $("micBtn").textContent = "…";
+  rec.onend = () => { $("micBtn").textContent = "🎙"; };
+}
 
 function loadAll() { loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
