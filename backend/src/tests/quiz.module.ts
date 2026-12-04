@@ -13,7 +13,9 @@ export class QuizService {
     if (cached) return JSON.parse(cached.ayahs);
     const res = await fetch(`https://api.alquran.cloud/v1/surah/${sura}/quran-uthmani`);
     const data: any = await res.json();
-    const list = (data?.data?.ayahs || []).map((a: any) => String(a.text));
+    const list: string[] = (data?.data?.ayahs || []).map((a: any) => String(a.text));
+    const basmala = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+    if (sura !== 1 && sura !== 9 && list[0] && list[0].startsWith(basmala)) list[0] = list[0].slice(basmala.length).trim();
     if (!list.length) throw new Error('تعذر جلب نص السورة');
     await this.prisma.quranSura.create({ data: { sura, ayahs: JSON.stringify(list), source: 'api.alquran.cloud/quran-uthmani' } });
     return list;
