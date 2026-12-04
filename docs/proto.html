@@ -265,6 +265,32 @@ section{animation:fade .22s ease}
       <div id="chals" class="muted" style="margin-top:8px">جاري التحميل…</div>
     </div>
     <div class="card">
+      <b style="font-size:14px">رفيقة الطوارئ</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">محتاجة تسمّعك الآن؟ طلبك يوصل لرفيقاتك، وأول واحدة تجيك.</div>
+      <input id="emgNote" placeholder="وش محتاجة تسمّعينه؟">
+      <button onclick="askEmergency()">اطلبي الآن</button>
+      <div id="emgList" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">الختمة العائلية</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">ختمة توزع أجزاءها على الأهل، وكل واحد يأخذ جزأه.</div>
+      <div style="display:flex;gap:8px">
+        <input id="khName" placeholder="اسم الختمة" style="flex:2">
+        <input id="khJuz" type="number" placeholder="أجزاء" value="30" style="flex:1">
+      </div>
+      <button onclick="createKhatma()">ابدئي الختمة</button>
+      <div id="khList" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">بحث في المصحف</b>
+      <div class="muted" style="font-size:12px;margin:6px 0">اكتبي كلمة وتطلع لك الآيات اللي فيها، بمعناها في مكانها.</div>
+      <div style="display:flex;gap:8px">
+        <input id="seWord" placeholder="مثلاً: الصبر" style="flex:1">
+        <button style="width:auto;padding:0 14px" onclick="searchQuran()">ابحثي</button>
+      </div>
+      <div id="seRes" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
       <b style="font-size:14px">طلبات مفتوحة للتسميع</b>
       <div id="reqList2" class="muted" style="margin-top:8px">جاري التحميل…</div>
     </div>
@@ -759,7 +785,48 @@ function askVoice() {
   rec.onend = () => { $("micBtn").textContent = "🎙"; };
 }
 
-function loadAll() { loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
+
+async function askEmergency() {
+  try {
+    const r = await api("/community/emergency", { method: "POST", body: JSON.stringify({ note: $("emgNote").value }) });
+    $("emgNote").value = "";
+    loadCommunity();
+  } catch (e) { alert(e.message); }
+}
+async function loadCommunity() {
+  try {
+    const open = await api("/community/emergency");
+    $("emgList").innerHTML = (open || []).length ? open.map(x => '<div class="row"><span>' + (x.note || "طلب تسميع عاجل") + '</span><button class="ghost" style="height:30px;font-size:12px;padding:0 10px" onclick="takeEmergency(\'' + x.id + '\')">أنا أسمّعك</button></div>').join("") : "";
+    const kh = await api("/community/khatma");
+    $("khList").innerHTML = (kh || []).length ? kh.map(k => '<div style="border-top:1px solid var(--line);padding:8px 0"><b style="font-size:13px">' + k.name + '</b><div class="muted" style="font-size:12px">' + (k.parts ? k.parts.length : 0) + ' من ' + k.juzCount + ' جزءاً موزعة</div>' + ((k.parts && k.parts.length < k.juzCount) ? '<button class="ghost" style="height:30px;font-size:12px;padding:0 10px;margin-top:4px" onclick="takeJuz(\'' + k.id + '\')">خذي جزءاً</button>' : '<span class="muted" style="font-size:12px">اكتملت</span>') + '</div>').join("") : "لا ختمات بعد.";
+  } catch (e) { /* اختياري */ }
+}
+async function takeEmergency(id) {
+  try { await api("/community/emergency/" + id + "/answer", { method: "POST", body: "{}" }); loadCommunity(); alert("قبلتي، افتحي الغرفة المباشرة وسمّعيها"); }
+  catch (e) { alert(e.message); }
+}
+async function createKhatma() {
+  try { await api("/community/khatma", { method: "POST", body: JSON.stringify({ name: $("khName").value, juzCount: Number($("khJuz").value || 30) }) }); loadCommunity(); }
+  catch (e) { alert(e.message); }
+}
+async function takeJuz(id) {
+  try {
+    const kh = await api("/community/khatma");
+    const k = kh.find(x => x.id === id);
+    const taken = new Set((k.parts || []).map(p => p.juz));
+    let next = 1; while (taken.has(next)) next++;
+    await api("/community/khatma/" + id + "/part", { method: "POST", body: JSON.stringify({ juz: next }) });
+    loadCommunity();
+  } catch (e) { alert(e.message); }
+}
+async function searchQuran() {
+  try {
+    const r = await api("/community/search?word=" + encodeURIComponent($("seWord").value));
+    $("seRes").innerHTML = r.matches.length ? '<div class="muted" style="font-size:12px">' + r.count + ' موضعاً</div>' + r.matches.map(m => '<div style="border-top:1px solid var(--line);padding:6px 0;font-family:Messiri,serif;font-size:15px;line-height:1.9">' + m.text + '<div class="muted" style="font-size:11px">' + (m.suraName || "") + ' · الآية ' + m.ayah + '</div></div>').join("") : "ما وجدتها";
+  } catch (e) { $("seRes").textContent = e.message; }
+}
+
+function loadAll() { loadCommunity(); loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
 async function loadChallenges() {
   try {
