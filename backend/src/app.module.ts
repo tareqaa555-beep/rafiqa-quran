@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './ai/ai.module';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { ContentModule } from './content/content.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { HealthController } from './health/health.controller';
 import { HalaqatModule } from './halaqat/halaqat.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -19,6 +22,9 @@ import { UsersModule } from './users/users.module';
     HalaqatModule,
     SessionsModule,
     AiModule,
+    ContentModule,
+    NotificationsModule,
+    AdminModule,
   ],
   controllers: [HealthController],
 })
