@@ -118,7 +118,7 @@ section{animation:fade .22s ease}
       <div style="font-size:12px;opacity:.85;margin-top:6px" id="wirdNote">حددي خطتك ليظهر وردك</div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <button style="background:#D9B44A;color:#153027;height:34px;width:auto;padding:0 14px;font-size:13px" onclick="completeWird()">تم إنجاز ورد اليوم</button>
-        <button style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;height:34px;width:auto;padding:0 12px;font-size:13px" onclick="go('tasmee')">تعديل الخطة</button>
+        <button style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;height:34px;width:auto;padding:0 12px;font-size:13px" onclick="openMushaf()">تعديل الخطة</button>
       </div>
     </div>
     <div class="card" style="margin-top:12px">
@@ -268,6 +268,19 @@ section{animation:fade .22s ease}
       <b style="font-size:14px">طلبات مفتوحة للتسميع</b>
       <div id="reqList2" class="muted" style="margin-top:8px">جاري التحميل…</div>
     </div>
+  </section>
+
+  <!-- المصحف -->
+  <section id="p-mushaf" class="hide">
+    <h1>المصحف</h1>
+    <div class="card">
+      <div style="display:flex;gap:8px">
+        <select id="msSura" onchange="loadSura()" style="flex:2"></select>
+        <button class="ghost" onclick="toggleBlur()" style="flex:1;font-size:13px">وضع الحفظ</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:6px">اضغطي على أي آية لتعلّميها كمحفوظة. في وضع الحفظ يختفي النص لتسمّعي من ذاكرتك.</div>
+    </div>
+    <div id="suraBox" class="card" style="line-height:2.4;font-family:Messiri,serif;font-size:17px"></div>
   </section>
 
   <!-- رفيقتي الذكية -->
@@ -675,6 +688,40 @@ function answerQuiz(k) {
   quizIdx++;
   renderQuiz();
 }
+
+
+let suraData = null, blurMode = false;
+async function openMushaf() {
+  go("mushaf");
+  const sel = $("msSura");
+  if (sel && !sel.options.length && typeof SURA_NAMES !== "undefined") SURA_NAMES.forEach((n, i) => { const o = document.createElement("option"); o.value = String(i + 1); o.textContent = n; sel.appendChild(o); });
+  if (sel && !suraData) { sel.value = "1"; loadSura(); }
+}
+async function loadSura() {
+  try {
+    const n = Number(($("msSura") && $("msSura").value) || 1);
+    suraData = await api("/quran/sura/" + n);
+    renderSura();
+  } catch (e) { $("suraBox").textContent = e.message; }
+}
+function renderSura() {
+  if (!suraData) return;
+  const mem = new Set(suraData.memorized || []);
+  $("suraBox").innerHTML = suraData.ayahs.map(a =>
+    '<span onclick="toggleAyah(' + a.ayah + ')" style="cursor:pointer;padding:2px 3px;border-radius:6px;background:' + (mem.has(a.ayah) ? "#FFF3CE" : "transparent") + ';filter:' + (blurMode && !mem.has(a.ayah) ? "blur(5px)" : "none") + '">' + a.text + ' <sup style="color:#D9B44A">' + a.ayah + '</sup></span> ').join("");
+}
+async function toggleAyah(ayah) {
+  if (!suraData) return;
+  const mem = new Set(suraData.memorized || []);
+  const now = !mem.has(ayah);
+  try {
+    await api("/quran/mark", { method: "POST", body: JSON.stringify({ sura: suraData.sura, ayah, memorized: now }) });
+    if (now) mem.add(ayah); else mem.delete(ayah);
+    suraData.memorized = Array.from(mem);
+    renderSura();
+  } catch (e) { alert(e.message); }
+}
+function toggleBlur() { blurMode = !blurMode; renderSura(); }
 
 function loadAll() { loadJourney(); loadRevision(); loadRecordings(); loadReqs(); loadHalaqat(); loadToday(); loadBanners(); loadChallenges(); loadMessages(); loadPlan(); }
 
